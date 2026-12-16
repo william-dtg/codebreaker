@@ -12,7 +12,7 @@
 
       clangdConfig = pkgs.writeText ".clangd" ''
         CompileFlags:
-          Compiler: ${pkgs.gcc}/bin/g++
+          CompilationDatabase: build
       '';
     in {
       devShells.${system}.default = pkgs.mkShell {

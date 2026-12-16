@@ -19,17 +19,18 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 
-add_executable(CodePinTests
+add_executable(CodeTests
   tests/CodePinTests.cpp
+  tests/PinMappingTests.cpp
   src/Code.cpp
 )
 
-target_include_directories(CodePinTests PRIVATE include)
+target_include_directories(CodeTests PRIVATE include)
 
-target_link_libraries(CodePinTests PRIVATE GTest::gtest_main)
+target_link_libraries(CodeTests PRIVATE GTest::gtest_main)
 
 include(GoogleTest)
-gtest_discover_tests(CodePinTests)
+gtest_discover_tests(CodeTests)
 
 add_executable(hello)
 

@@ -13,3 +13,10 @@ target_sources(hello
   PRIVATE
     src/hello.cpp
 )
+
+add_executable(codebreaker)
+
+target_sources(codebreaker
+  PRIVATE
+    src/main.cpp
+)

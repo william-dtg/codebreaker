@@ -15,6 +15,7 @@ public:
   array<uint8_t, 5> getValues();
   array<uint8_t, 7> getFrequencies();
   struct Pins getPins(Code other);
+  static uint8_t getPinsBucket(struct Pins pins);
 
 private:
   const array<uint8_t, 5> values;

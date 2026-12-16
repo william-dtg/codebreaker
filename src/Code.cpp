@@ -43,3 +43,7 @@ struct Pins Code::getPins(Code other) {
   pins.white -= pins.black;
   return pins;
 }
+
+uint8_t Code::getPinsBucket(Pins pins) {
+  return pins.white + 21 - (7 - pins.black)*(6 - pins.black)/2;
+}

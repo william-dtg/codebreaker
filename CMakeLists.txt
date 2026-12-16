@@ -19,4 +19,7 @@ add_executable(codebreaker)
 target_sources(codebreaker
   PRIVATE
     src/main.cpp
+    src/Code.cpp
 )
+
+target_include_directories(codebreaker PRIVATE include)

@@ -1,0 +1,22 @@
+#pragma once
+#include <array>
+#include <cstdint>
+
+using namespace std;
+
+struct Pins {
+  uint8_t black;
+  uint8_t white;
+};
+
+class Code {
+public:
+  Code(array<uint8_t, 5> values);
+  array<uint8_t, 5> getValues();
+  array<uint8_t, 7> getFrequencies();
+  struct Pins getPins(Code other);
+
+private:
+  const array<uint8_t, 5> values;
+  const array<uint8_t, 7> frequencies;
+};

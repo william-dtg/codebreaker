@@ -45,5 +45,21 @@ struct Pins Code::getPins(Code other) {
 }
 
 uint8_t Code::getPinsBucket(Pins pins) {
+  // There is a test in PinMappingsTest to show this is bijective on [0, 20]
+  // so understanding the formula is not important...
+  //
+  // But if you must know given two pin arrangmenets P1 and P2
+  // bucket(P1) > bucket(P2) if 
+  //  P1.black > P2.black or 
+  //  P1.black = P2.black and P1.white > P2.white
+  //
+  // With 0 black pins there are 6 combinations [0, 5] white pins
+  // So the first black pin contributes 6, then with one black pin [0, 4] => 5
+  // white pin combinations so the second black pin contributes 5 and so on.
+  // This gives the contribution to black pins as sum [6-black, 6] which is
+  // the sixth triangle number minus the 6-blackth triangle number
+  // = 6*7/2 - (6-black)*(7-black)/2 = 21 - (7-black)*(6-black)
+  //
+  // Then each white pin just contributes 1 hence the formula below.
   return pins.white + 21 - (7 - pins.black)*(6 - pins.black)/2;
 }

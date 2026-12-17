@@ -12,6 +12,7 @@ struct Pins {
 class Code {
 public:
   Code(array<uint8_t, 5> values);
+  Code(uint16_t index);
   array<uint8_t, 5> getValues();
   array<uint8_t, 7> getFrequencies();
   struct Pins getPins(Code other);

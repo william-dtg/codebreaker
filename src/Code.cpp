@@ -1,6 +1,7 @@
 #include "Code.hpp"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 
 namespace {
@@ -9,12 +10,23 @@ namespace {
     for (uint8_t val : values) ++frequencies[val];
     return frequencies;
   }
+
+  array<uint8_t, 5> valuesFromIndex(uint16_t index) {
+    array<uint8_t, 5> values = {0};
+    for (int i = 4; i >= 0 ; i--) {
+      values[i] = index / pow(7, i);
+      index -= values[i] * pow(7, i);
+    }
+    return values;
+  }
 }
 
 Code::Code(array<uint8_t, 5> values) 
   : values(std::move(values)),
   frequencies(calculateFrequencies(this->values)) {
 }
+
+Code::Code(uint16_t index) : Code(valuesFromIndex(index)) {}
 
 array<uint8_t, 5> Code::getValues() {
   return this->values;

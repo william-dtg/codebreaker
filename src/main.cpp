@@ -6,38 +6,68 @@
 
 using namespace std;
 
+Guess getHumanGuess() {
+  string guessString;
+  while (true) {
+    do { 
+      cout << "Enter a guess" << endl;
+      cin >> guessString; 
+      guessString = guessString.substr(0, 5);
+    } while (guessString.length() != 5); // Repeat while guess is invalid
+
+    return Guess(guessString);
+  }
+}
+
+Code getHumanCode() {
+  string codeString;
+  while (true) {
+    do { 
+      cout << "Enter a code" << endl;
+      cin >> codeString; 
+      codeString = codeString.substr(0, 5);
+    } while (codeString.length() != 5); // Repeat while guess is invalid
+
+    return Guess(codeString).getCode();
+  }
+}
+
 int main (int argc, char *argv[]) {
+  bool humanBreaker;
+  bool humanMaker;
+
   if (argc == 1) {
-    // If the program is called with no arguments, default to player as breaker with easy code
-    Code answer = Code({0, 1, 2, 3, 4});
-    string guessString;
-    while (true) {
-      do { 
-        cout << "Enter a guess" << endl;
-        cin >> guessString; 
-        guessString = guessString.substr(0, 5);
-      } while (guessString.length() != 5); // Repeat while guess is invalid
+    // If the program is called with no arguments, default to human breaker computer maker
+    humanBreaker = true;
+    humanMaker = false;
+  }
 
-      Guess guess = Guess(guessString);
+  Code answer = humanMaker ? getHumanCode() : Code({1,2,3,4,5});
 
-      cout << "Guess strength: " << guess.evaluateStrength() << endl;
-      cout << "Pin distribution: " << endl;
+  bool gameOver = false;
 
-      for (uint16_t pins : guess.getPinDistribution()) {
-        cout << pins << " ";
-      }
+  while (!gameOver) {
+    Guess guess = humanBreaker ? getHumanGuess() : Guess(answer);
 
-      cout << endl;
+    cout << "Guess strength: " << guess.evaluateStrength() << endl;
+    cout << "Pin distribution: " << endl;
 
-      Code guessCode = guess.getCode();
-      struct Pins pins = answer.getPins(guessCode);
+    for (uint16_t pins : guess.getPinDistribution()) {
+      cout << pins << " ";
+    }
 
-      if (pins.black == 5) {
-        cout << "Congratulations, you got the answer!" << endl;
-        return 0;
-      }
-      cout << "White pins: " << int(pins.white) << endl;
-      cout << "Black pins: " << int(pins.black) << endl;
+    cout << endl;
+
+    Code guessCode = guess.getCode();
+    struct Pins pins = answer.getPins(guessCode);
+
+    cout << "White pins: " << int(pins.white) << endl;
+    cout << "Black pins: " << int(pins.black) << endl;
+
+    if (pins.black == 5) {
+      cout << "Congratulations, you got the answer!" << endl;
+      gameOver = true;
     }
   }
+  return 0;
 }

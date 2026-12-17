@@ -2,7 +2,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <ranges>
 #include <cstdint>
+#include <vector>
 
 namespace {
   array<uint8_t, 7> calculateFrequencies(array<uint8_t, 5> values) {
@@ -82,4 +84,16 @@ uint16_t Code::getIndex() {
     index += this->values[i] * pow(7, i);
   }
   return index;
+}
+
+vector<Code> Code::generateStartingCodeSpace() {
+  // Generate all possible answers later given the already obtained info (for now assume nothing)
+  uint16_t permutations = 7 * 7 * 7 * 7 * 7;
+  auto codeView = ranges::views::iota(0, 7 * 7 * 7 * 7 * 7) // All codes [0, 7^5)
+    | std::views::transform([](int x) {
+        return Code(x);
+      });
+
+  vector<Code> codes(codeView.begin(), codeView.end());
+  return codes;
 }

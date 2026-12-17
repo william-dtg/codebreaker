@@ -1,6 +1,5 @@
 #include "Code.hpp"
 #include "Guess.hpp"
-#include <cstdint>
 #include <iostream>
 #include <string>
 
@@ -93,10 +92,12 @@ int main (int argc, char *argv[]) {
   while (!gameOver) {
     Guess guess = humanBreaker ? getHumanGuess() : Guess(answer);
 
-    cout << "Guess strength: " << guess.evaluateStrength() << endl;
+    auto pinDistribution = guess.getPinDistribution(Code::generateStartingCodeSpace());
+
+    cout << "Guess strength: " << guess.evaluateStrength(pinDistribution) << endl;
     cout << "Pin distribution: " << endl;
 
-    for (uint16_t pins : guess.getPinDistribution()) {
+    for (uint16_t pins : pinDistribution) {
       cout << pins << " ";
     }
 

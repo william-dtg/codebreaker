@@ -20,6 +20,7 @@ FetchContent_MakeAvailable(googletest)
 enable_testing()
 
 add_executable(CodeTests
+  tests/CodeGenerationTests.cpp
   tests/CodePinTests.cpp
   tests/PinMappingTests.cpp
   src/Code.cpp

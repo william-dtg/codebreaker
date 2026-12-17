@@ -1,5 +1,5 @@
 #include "Code.hpp"
-#include <cstdint>
+#include "Guess.hpp"
 #include <iostream>
 #include <string>
 
@@ -9,20 +9,17 @@ int main (int argc, char *argv[]) {
   if (argc == 1) {
     // If the program is called with no arguments, default to player as breaker with easy code
     Code answer = Code({0, 1, 2, 3, 4});
-    string guess;
+    string guessString;
     while (true) {
       do { 
         cout << "Enter a guess" << endl;
-        cin >> guess; 
-        guess = guess.substr(0, 5);
-      } while (guess.length() != 5); // Repeat while guess is invalid
+        cin >> guessString; 
+        guessString = guessString.substr(0, 5);
+      } while (guessString.length() != 5); // Repeat while guess is invalid
 
-      array<uint8_t, 5> guessVals;
-      for (int i = 0; i < 5; i++) {
-        guessVals[i] = guess.at(i) - '0';
-      }
+      Guess guess = Guess(guessString);
 
-      Code guessCode = Code(guessVals);
+      Code guessCode = guess.getCode();
       struct Pins pins = answer.getPins(guessCode);
 
       if (pins.black == 5) {

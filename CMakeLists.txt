@@ -45,6 +45,7 @@ target_sources(codebreaker
   PRIVATE
   src/main.cpp
   src/Code.cpp
+  src/Guess.cpp
 )
 
 target_include_directories(codebreaker PRIVATE include)

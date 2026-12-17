@@ -75,3 +75,11 @@ uint8_t Code::getPinsBucket(Pins pins) {
   // Then each white pin just contributes 1 hence the formula below.
   return pins.white + 21 - (7 - pins.black)*(6 - pins.black)/2;
 }
+
+uint16_t Code::getIndex() {
+  uint16_t index = 0;
+  for (int i = 0; i < 5; i++) {
+    index += this->values[i] * pow(7, i);
+  }
+  return index;
+}

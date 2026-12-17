@@ -11,6 +11,7 @@ public:
   Guess(Code guessCode);
   Code getCode();
   float evaluateStrength();
+  array<uint16_t, 21> getPinDistribution();
 
 private:
   Code guessCode;

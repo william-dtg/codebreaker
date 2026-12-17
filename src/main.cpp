@@ -1,5 +1,6 @@
 #include "Code.hpp"
 #include "Guess.hpp"
+#include <cstdint>
 #include <iostream>
 #include <string>
 
@@ -18,6 +19,15 @@ int main (int argc, char *argv[]) {
       } while (guessString.length() != 5); // Repeat while guess is invalid
 
       Guess guess = Guess(guessString);
+
+      cout << "Guess strength: " << guess.evaluateStrength() << endl;
+      cout << "Pin distribution: " << endl;
+
+      for (uint16_t pins : guess.getPinDistribution()) {
+        cout << pins << " ";
+      }
+
+      cout << endl;
 
       Code guessCode = guess.getCode();
       struct Pins pins = answer.getPins(guessCode);

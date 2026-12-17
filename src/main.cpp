@@ -23,7 +23,7 @@ Code getHumanCode() {
   string codeString;
   while (true) {
     do { 
-      cout << "Enter a code" << endl;
+      cout << "Enter a code to set as your password" << endl;
       cin >> codeString; 
       codeString = codeString.substr(0, 5);
     } while (codeString.length() != 5); // Repeat while guess is invalid
@@ -34,12 +34,56 @@ Code getHumanCode() {
 
 int main (int argc, char *argv[]) {
   bool humanBreaker;
+  bool breakerSet = false;
+
   bool humanMaker;
+  bool makerSet = false;
+
+  string humanBreakerArg("--human-breaker");
+  string humanMakerArg("--human-maker");
+  string computerBreakerArg("--computer-breaker");
+  string computerMakerArg("--computer-maker");
 
   if (argc == 1) {
     // If the program is called with no arguments, default to human breaker computer maker
     humanBreaker = true;
     humanMaker = false;
+  } else {
+    for (int i = 1; i < argc; i++) {
+      bool validArg = true;
+      bool malformedArg = false;
+      string argString (argv[i]);
+
+      if (argString.compare(humanBreakerArg) == 0) {
+        humanBreaker = true;
+        if (breakerSet) validArg = false;
+        breakerSet = true;
+      } else if (argString.compare(humanMakerArg) == 0){
+        humanMaker = true;
+        if (makerSet) validArg = false;
+        makerSet = true;
+      } else if (argString.compare(computerBreakerArg) == 0){
+        humanBreaker = false;
+        if (breakerSet) validArg = false;
+        breakerSet = true;
+      } else if (argString.compare(computerMakerArg) == 0){
+        humanMaker = false;
+        if (makerSet) validArg = false;
+        makerSet = true;
+      } else {
+        validArg = false;
+        malformedArg = true;
+      }
+
+      if (!validArg) {
+        if (malformedArg) {
+          cout << "'" << argString << "' is not a valid argument" << endl;
+        } else {
+          cout << "'" << argString << "' conflicts with a previous argument" << endl;
+        }
+        return 0;
+      }
+    }
   }
 
   Code answer = humanMaker ? getHumanCode() : Code({1,2,3,4,5});

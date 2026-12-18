@@ -1,8 +1,8 @@
 #include "Guess.hpp"
 #include "Code.hpp"
 #include <array>
+#include <cmath>
 #include <cstdint>
-#include <ranges>
 #include <string>
 #include <vector>
 
@@ -48,4 +48,27 @@ float Guess::evaluateStrength(array<uint16_t, 21> pinDistribution) {
     expectedEliminated += ((float) count / (float) totalCounted) * ((float) (totalCounted - count) / totalCounted);
   }
   return expectedEliminated;
+}
+
+Guess Guess::fromCodeSpace(vector<Code> codeSpace) {
+  // If there is only one possible code, guess it
+  if (codeSpace.size() == 1) {
+    return Guess(codeSpace.at(0));
+  }
+
+  // Start with a best guess
+  Guess bestGuess = Guess(Code({0,0,0,0,0}));
+  float bestEvaluation = bestGuess.evaluateStrength(bestGuess.getPinDistribution(codeSpace));
+
+  for (int i = 1; i < pow(7, 5); i++) {
+    Guess thisGuess = Guess(Code(i));
+    float thisEvaluation = thisGuess.evaluateStrength(thisGuess.getPinDistribution(codeSpace));
+
+    if (thisEvaluation > bestEvaluation) {
+      bestGuess = thisGuess;
+      bestEvaluation = thisEvaluation;
+    }
+  }
+
+  return bestGuess;
 }

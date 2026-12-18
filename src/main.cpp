@@ -1,6 +1,7 @@
 #include "Code.hpp"
 #include "Guess.hpp"
 #include "GuessResult.hpp"
+#include <cstdint>
 #include <iostream>
 #include <string>
 
@@ -89,15 +90,24 @@ int main (int argc, char *argv[]) {
   Code answer = humanMaker ? getHumanCode() : Code::generateRandomCode();
 
   bool gameOver = false;
+  int guessesRequired = 0;
 
   vector<Code> currentCodeSpace = Code::generateStartingCodeSpace();
 
   while (!gameOver) {
-    Guess guess = humanBreaker ? getHumanGuess() : Guess(answer);
+    guessesRequired++;
+    Guess guess = humanBreaker ? getHumanGuess() : Guess::fromCodeSpace(currentCodeSpace);
+    if (!humanBreaker) {
+      for (uint8_t val : guess.getCode().getValues()) {
+        cout << std::to_string(val);
+      }
+      cout << endl;
+    }
 
     auto pinDistribution = guess.getPinDistribution(currentCodeSpace);
+    float expectedEliminatedPortion = guess.evaluateStrength(pinDistribution);
 
-    cout << "Guess strength: " << guess.evaluateStrength(pinDistribution) << endl;
+    cout << "Expected eliminated portion: " << expectedEliminatedPortion << endl;
     cout << "Pin distribution: " << endl;
 
     for (uint16_t pins : pinDistribution) {
@@ -109,6 +119,8 @@ int main (int argc, char *argv[]) {
     Code guessCode = guess.getCode();
     struct Pins pins = answer.getPins(guessCode);
 
+    int previousCodeSpaceSize = currentCodeSpace.size();
+
     GuessResult guessResult = GuessResult(guess, pins);
 
     currentCodeSpace = guessResult.narrowCodeSpace(currentCodeSpace);
@@ -116,8 +128,12 @@ int main (int argc, char *argv[]) {
     cout << "White pins: " << int(pins.white) << endl;
     cout << "Black pins: " << int(pins.black) << endl;
 
+    float actualEliminatedPortion = 1.0f - ((float) currentCodeSpace.size()/ (float) previousCodeSpaceSize);
+
+    cout << "Actual eliminated portion: " << actualEliminatedPortion << endl;
+
     if (pins.black == 5) {
-      cout << "Congratulations, you got the answer!" << endl;
+      cout << "Congratulations, you got the answer in " << guessesRequired << " guesses!" << endl;
       gameOver = true;
     }
   }

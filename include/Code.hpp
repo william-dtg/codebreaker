@@ -26,6 +26,6 @@ public:
   static Code generateRandomCode();
 
 private:
-  const array<uint8_t, 5> values;
-  const array<uint8_t, 7> frequencies;
+  array<uint8_t, 5> values;
+  array<uint8_t, 7> frequencies;
 };

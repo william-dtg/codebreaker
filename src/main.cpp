@@ -117,6 +117,7 @@ int main (int argc, char *argv[]) {
     }
     if (pinsOnly && !humanMaker) {
       cout << "'--pins-only' option is only valid with a human maker" << endl;
+      return 0;
     }
   }
 

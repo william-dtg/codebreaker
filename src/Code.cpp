@@ -31,12 +31,12 @@ Code::Code(array<uint8_t, 5> values)
 
 Code::Code(uint16_t index) : Code(valuesFromIndex(index)) {}
 
-array<uint8_t, 5> Code::getValues() {
+array<uint8_t, 5>& Code::getValues() {
   return this->values;
 }
 
-array<uint8_t, 7> Code::getFrequencies() {
-  return this->frequencies;
+array<uint8_t, 7>& Code::getFrequencies() {
+  return frequencies;
 }
 
 // NOTE this is pretty weird
@@ -55,11 +55,13 @@ struct Pins Code::getPins(Code other) {
   array<uint8_t, 7> otherFrequencies = other.getFrequencies();
 
   // Count all common pins
+  #pragma GCC unroll 7
   for (int i = 0; i < 7; i++) {
     pins.white += std::min(frequencies[i], otherFrequencies[i]);
   }
 
   // Count black pins
+  #pragma GCC unroll 5
   for (int i = 0; i < 5; i++) {
     pins.black += (values[i] == otherValues[i]);
   }

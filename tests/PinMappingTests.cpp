@@ -1,4 +1,3 @@
-#include "gtest/gtest.h"
 #include <array>
 #include <gtest/gtest.h>
 #include "Code.hpp"

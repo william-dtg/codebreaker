@@ -1,5 +1,6 @@
 #include "Code.hpp"
 #include "Guess.hpp"
+#include "GuessResult.hpp"
 #include <iostream>
 #include <string>
 
@@ -89,10 +90,12 @@ int main (int argc, char *argv[]) {
 
   bool gameOver = false;
 
+  vector<Code> currentCodeSpace = Code::generateStartingCodeSpace();
+
   while (!gameOver) {
     Guess guess = humanBreaker ? getHumanGuess() : Guess(answer);
 
-    auto pinDistribution = guess.getPinDistribution(Code::generateStartingCodeSpace());
+    auto pinDistribution = guess.getPinDistribution(currentCodeSpace);
 
     cout << "Guess strength: " << guess.evaluateStrength(pinDistribution) << endl;
     cout << "Pin distribution: " << endl;
@@ -105,6 +108,10 @@ int main (int argc, char *argv[]) {
 
     Code guessCode = guess.getCode();
     struct Pins pins = answer.getPins(guessCode);
+
+    GuessResult guessResult = GuessResult(guess, pins);
+
+    currentCodeSpace = guessResult.narrowCodeSpace(currentCodeSpace);
 
     cout << "White pins: " << int(pins.white) << endl;
     cout << "Black pins: " << int(pins.black) << endl;

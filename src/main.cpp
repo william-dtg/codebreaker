@@ -86,7 +86,7 @@ int main (int argc, char *argv[]) {
     }
   }
 
-  Code answer = humanMaker ? getHumanCode() : Code({1,2,3,4,5});
+  Code answer = humanMaker ? getHumanCode() : Code::generateRandomCode();
 
   bool gameOver = false;
 

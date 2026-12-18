@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <ranges>
 #include <cstdint>
 #include <vector>
@@ -96,4 +97,12 @@ vector<Code> Code::generateStartingCodeSpace() {
 
   vector<Code> codes(codeView.begin(), codeView.end());
   return codes;
+}
+
+Code Code::generateRandomCode() {
+  array<uint8_t, 5> values = {};
+  for (int i = 0; i < 5; i++) {
+    values[i] = std::rand() % 7;
+  }
+  return Code(values);
 }

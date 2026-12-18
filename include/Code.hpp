@@ -14,12 +14,16 @@ class Code {
 public:
   Code(array<uint8_t, 5> values);
   Code(uint16_t index);
+
   array<uint8_t, 5> getValues();
   array<uint8_t, 7> getFrequencies();
+
   uint16_t getIndex();
   struct Pins getPins(Code other);
+
   static uint8_t getPinsBucket(struct Pins pins);
   static vector<Code> generateStartingCodeSpace();
+  static Code generateRandomCode();
 
 private:
   const array<uint8_t, 5> values;

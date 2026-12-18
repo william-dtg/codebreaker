@@ -33,17 +33,43 @@ Code getHumanCode() {
   }
 }
 
+Pins getHumanPins() {
+  string pinString;
+  while (true) {
+    do { 
+      cout << "What pins does this answer give?" << endl;
+      cout << "Format your answer like '<black><white>'" << endl;
+      cin >> pinString; 
+      cout << pinString.length() << endl;
+    } while (pinString.length() != 2
+        || '0' > pinString.at(0)
+        || '0' > pinString.at(1)
+        || '6' < pinString.at(0)
+        || '6' < pinString.at(1)
+    ); // Repeat while guess is invalid
+
+    uint8_t black = pinString.at(0) - '0';
+    uint8_t white = pinString.at(1) - '0';
+
+    return Pins{black, white};
+  }
+}
+
 int main (int argc, char *argv[]) {
   bool humanBreaker;
   bool breakerSet = false;
 
   bool humanMaker;
   bool makerSet = false;
+  bool pinsOnly = false;
+  bool guessDetails = false;
 
   string humanBreakerArg("--human-breaker");
   string humanMakerArg("--human-maker");
   string computerBreakerArg("--computer-breaker");
   string computerMakerArg("--computer-maker");
+  string pinsOnlyArg("--pins-only");
+  string guessDetailsArg("--guess-details");
 
   if (argc == 1) {
     // If the program is called with no arguments, default to human breaker computer maker
@@ -71,6 +97,10 @@ int main (int argc, char *argv[]) {
         humanMaker = false;
         if (makerSet) validArg = false;
         makerSet = true;
+      } else if (argString.compare(pinsOnlyArg) == 0){
+        pinsOnly = true;
+      } else if (argString.compare(guessDetailsArg) == 0){
+        guessDetails = true;
       } else {
         validArg = false;
         malformedArg = true;
@@ -85,9 +115,13 @@ int main (int argc, char *argv[]) {
         return 0;
       }
     }
+    if (pinsOnly && !humanMaker) {
+      cout << "'--pins-only' option is only valid with a human maker" << endl;
+    }
   }
 
-  Code answer = humanMaker ? getHumanCode() : Code::generateRandomCode();
+  // Generate a random answer if human maker and pins only, this answer is not used
+  Code answer = humanMaker && !pinsOnly ? getHumanCode() : Code::generateRandomCode();
 
   bool gameOver = false;
   int guessesRequired = 0;
@@ -107,17 +141,19 @@ int main (int argc, char *argv[]) {
     auto pinDistribution = guess.getPinDistribution(currentCodeSpace);
     float expectedEliminatedPortion = guess.evaluateStrength(pinDistribution);
 
-    cout << "Expected eliminated portion: " << expectedEliminatedPortion << endl;
-    cout << "Pin distribution: " << endl;
+    if (guessDetails) {
+      cout << "Expected eliminated portion: " << expectedEliminatedPortion << endl;
+      cout << "Pin distribution: " << endl;
 
-    for (uint16_t pins : pinDistribution) {
-      cout << pins << " ";
+      for (uint16_t pins : pinDistribution) {
+        cout << pins << " ";
+      }
+
+      cout << endl;
     }
 
-    cout << endl;
-
     Code guessCode = guess.getCode();
-    struct Pins pins = answer.getPins(guessCode);
+    struct Pins pins = pinsOnly ? getHumanPins(): answer.getPins(guessCode);
 
     int previousCodeSpaceSize = currentCodeSpace.size();
 
@@ -128,9 +164,10 @@ int main (int argc, char *argv[]) {
     cout << "White pins: " << int(pins.white) << endl;
     cout << "Black pins: " << int(pins.black) << endl;
 
-    float actualEliminatedPortion = 1.0f - ((float) currentCodeSpace.size()/ (float) previousCodeSpaceSize);
-
-    cout << "Actual eliminated portion: " << actualEliminatedPortion << endl;
+    if (guessDetails) {
+      float actualEliminatedPortion = 1.0f - ((float) currentCodeSpace.size()/ (float) previousCodeSpaceSize);
+      cout << "Actual eliminated portion: " << actualEliminatedPortion << endl;
+    }
 
     if (pins.black == 5) {
       cout << "Congratulations, you got the answer in " << guessesRequired << " guesses!" << endl;

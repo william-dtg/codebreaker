@@ -3,7 +3,9 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <functional>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace std;
@@ -19,6 +21,7 @@ Code stringToGuessCode(string guessString) {
 
 Guess::Guess(Code guessCode) : guessCode(guessCode) {}
 Guess::Guess(string guessString) : guessCode(stringToGuessCode(guessString)) {}
+Guess::Guess() : guessCode(Code({0,0,0,0,0})) {}
 
 Code Guess::getCode() {
   return this->guessCode;
@@ -56,17 +59,45 @@ Guess Guess::fromCodeSpace(vector<Code> codeSpace) {
     return Guess(codeSpace.at(0));
   }
 
-  // Start with a best guess
-  Guess bestGuess = Guess(Code({0,0,0,0,0}));
-  float bestEvaluation = bestGuess.evaluateStrength(bestGuess.getPinDistribution(codeSpace));
+  uint8_t nthreads = thread::hardware_concurrency();
+  nthreads = nthreads <= 0 ? 1 : nthreads;
 
-  for (int i = 1; i < pow(7, 5); i++) {
-    Guess thisGuess = Guess(Code(i));
+  vector<Guess> bestGuesses(nthreads);
+  vector<float> bestEvaluations(nthreads);
+  vector<thread> threads;
+
+  auto processRange = [&](int begin, int end, Guess& bestGuess, float& bestEvaluation) {
+    // Start with a best guess
+    Guess thisGuess = Guess(Code(begin));
     float thisEvaluation = thisGuess.evaluateStrength(thisGuess.getPinDistribution(codeSpace));
 
-    if (thisEvaluation > bestEvaluation) {
-      bestGuess = thisGuess;
-      bestEvaluation = thisEvaluation;
+    for (int i = begin + 1; i < end; i++) {
+      Guess thisGuess = Guess(Code(i));
+      float thisEvaluation = thisGuess.evaluateStrength(thisGuess.getPinDistribution(codeSpace));
+
+      if (thisEvaluation > bestEvaluation) {
+        bestGuess = thisGuess;
+        bestEvaluation = thisEvaluation;
+      }
+    }
+  };
+
+  int chunk = pow(7, 5) / nthreads;
+
+  for (int i = 0; i < nthreads; i++) {
+    int begin = i * chunk;
+    int end = (i == nthreads - 1) ? pow(7, 5) : begin + chunk;
+    threads.emplace_back(processRange, begin, end, std::ref(bestGuesses[i]), std::ref(bestEvaluations[i]));
+  }
+
+  Guess bestGuess = Guess();
+  float bestEvaluation = -1.0f;
+
+  for (int i = 0; i < nthreads; i++) {
+    threads[i].join();
+    if (bestEvaluation < bestEvaluations[i]) {
+      bestEvaluation = bestEvaluations[i];
+      bestGuess = bestGuesses[i];
     }
   }
 

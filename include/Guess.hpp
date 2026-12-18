@@ -10,6 +10,7 @@ class Guess {
 public:
   Guess(std::string guessString);
   Guess(Code guessCode);
+  Guess();
 
   Code getCode();
 

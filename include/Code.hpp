@@ -27,5 +27,5 @@ public:
 
 private:
   array<uint8_t, 5> values;
-  array<uint8_t, 7> frequencies;
+  alignas(8) array<uint8_t, 7> frequencies;
 };

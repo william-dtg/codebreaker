@@ -39,19 +39,29 @@ array<uint8_t, 7> Code::getFrequencies() {
   return this->frequencies;
 }
 
+// NOTE this is pretty weird
+// The compiler tries to optimize this function with SSE
+// In particular the PMINUB instruction looks like it was made for this function
+// But for only a few bytes this turns out to be much slower 
+// So we tell the compiler not to make this optimization and the code goes faster
+// Usually its me trying something clever and making things slower but this time it's the compiler.
+__attribute__((optimize("no-tree-vectorize")))
 struct Pins Code::getPins(Code other) {
   struct Pins pins;
   pins.white = 0;
   pins.black = 0;
 
+  array<uint8_t, 5> otherValues = other.getValues();
+  array<uint8_t, 7> otherFrequencies = other.getFrequencies();
+
   // Count all common pins
   for (int i = 0; i < 7; i++) {
-    pins.white += std::min(this->frequencies[i], other.getFrequencies()[i]);
+    pins.white += std::min(frequencies[i], otherFrequencies[i]);
   }
 
   // Count black pins
   for (int i = 0; i < 5; i++) {
-    if (this->values[i] == other.getValues()[i]) ++pins.black;
+    pins.black += (values[i] == otherValues[i]);
   }
 
   // Set white pins
